@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz: Teorías del origen de la vida</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f9ff; }
+    h1 { text-align: center; color: #2c3e50; }
+    .menu { text-align:center; margin-bottom:20px; }
+    .mode-btn {
+      margin: 10px; padding: 15px 25px; font-size: 16px;
+      border: none; border-radius: 8px; cursor: pointer; color: white;
+    }
+    .espontanea { background-color: #e74c3c; }
+    .creacionismo { background-color: #2c3e50; }
+    .oparin { background-color: #27ae60; }
+    .miller { background-color: #e67e22; }
+    .pastorela { background-color: #8e44ad; }
+    .question { margin: 20px 0; font-size: 18px; }
+    .options button {
+      display: block; margin: 8px 0; padding: 10px; width: 100%;
+      border-radius: 6px; border: 1px solid #ccc; cursor: pointer;
+    }
+    .correct { background-color: #2ecc71 !important; color: white; }
+    .incorrect { background-color: #e74c3c !important; color: white; }
+    .explanation { margin-top: 10px; font-size: 16px; color: #34495e; }
+    #score { margin-top: 20px; font-weight: bold; font-size: 18px; color: #2c3e50; }
+  </style>
+</head>
+<body>
+  <h1>Quiz: Teorías del origen de la vida</h1>
+  <div class="menu">
+    <button class="mode-btn espontanea" onclick="startQuiz('espontanea')">Generación espontánea</button>
+    <button class="mode-btn creacionismo" onclick="startQuiz('creacionismo')">Creacionismo</button>
+    <button class="mode-btn oparin" onclick="startQuiz('oparin')">Oparin y Haldane</button>
+    <button class="mode-btn miller" onclick="startQuiz('miller')">Miller y Urey</button>
+    <button class="mode-btn pastorela" onclick="startQuiz('pastorela')">Pastorela</button>
+  </div>
+
+  <div id="quiz"></div>
+  <div id="score"></div>
+
+<script>
+// Banco de preguntas por teoría (10 cada una)
+const preguntas = {
+  espontanea: [
+  { pregunta:"¿Qué postulaba la teoría de la generación espontánea?", opciones:["Que la vida surge de materia inerte","Que la vida fue creada por un ser superior","Que la vida llegó del espacio","Que la vida se originó en la atmósfera primitiva"], correcta:0, explicacion:"Se pensaba que insectos y microorganismos podían surgir de materia sin vida." },
+  { pregunta:"¿Quién refutó experimentalmente la teoría de la generación espontánea?", opciones:["Pasteur","Darwin","Mendel","Watson"], correcta:0, explicacion:"Louis Pasteur demostró que los microorganismos no aparecen espontáneamente." },
+  { pregunta:"¿Qué experimento usó Pasteur?", opciones:["Matraz de cuello de cisne","Cultivo de bacterias","Fermentación alcohólica","Fotosíntesis"], correcta:0, explicacion:"Pasteur utilizó matraces de cuello de cisne para mostrar que sin contacto con aire contaminado no aparecían microorganismos." },
+  { pregunta:"¿Qué filósofo griego apoyaba la generación espontánea?", opciones:["Aristóteles","Platón","Sócrates","Epicuro"], correcta:0, explicacion:"Aristóteles defendía la idea de que la vida podía surgir de materia inerte." },
+  { pregunta:"¿Qué animales se usaban como ejemplo de generación espontánea?", opciones:["Ratones","Perros","Caballos","Peces"], correcta:0, explicacion:"Se creía que los ratones surgían de granos almacenados." },
+  { pregunta:"¿Qué siglo fue clave en la refutación de esta teoría?", opciones:["XVII","XIX","XX","XV"], correcta:1, explicacion:"En el siglo XIX, Pasteur refutó la generación espontánea." },
+  { pregunta:"¿Qué científico italiano cuestionó la generación espontánea antes de Pasteur?", opciones:["Redi","Galileo","Newton","Copérnico"], correcta:0, explicacion:"Francesco Redi demostró que las larvas provenían de huevos de moscas." },
+  { pregunta:"¿Qué método utilizó Redi?", opciones:["Frascos con carne tapados","Fermentación","Cultivo celular","Fotosíntesis"], correcta:0, explicacion:"Redi usó frascos con carne tapados para mostrar que no aparecían larvas." },
+  { pregunta:"¿Qué concepto reemplazó la generación espontánea?", opciones:["Biogénesis","Creacionismo","Evolución","Fotosíntesis"], correcta:0, explicacion:"La biogénesis sostiene que la vida proviene de otra vida." },
+  { pregunta:"¿Qué frase resume la biogénesis?", opciones:["Omne vivum ex vivo","La vida surge de la nada","La vida viene del espacio","La vida es eterna"], correcta:0, explicacion:"Omne vivum ex vivo: toda vida proviene de otra vida." }
+],
+  creacionismo: [
+    { pregunta:"¿Qué defendía la teoría del creacionismo?", opciones:["Que la vida surgió por evolución química","Que fue creada por un ser superior","Que proviene de esporas cósmicas","Que se originó en el agua"], correcta:1, explicacion:"El creacionismo sostiene que el universo y los seres vivos fueron creados por un ser divino." },
+    { pregunta:"¿Qué textos respaldan la teoría creacionista?", opciones:["Libros religiosos","Revistas científicas","Experimentos de laboratorio","Observaciones astronómicas"], correcta:0, explicacion:"Se apoya en textos religiosos como la Biblia." },
+    { pregunta:"¿Qué religiones sostienen el creacionismo?", opciones:["Cristianismo","Islam","Judaísmo","Todas las anteriores"], correcta:3, explicacion:"El creacionismo aparece en varias religiones." },
+    { pregunta:"¿Qué concepto se opone al creacionismo?", opciones:["Evolución","Fotosíntesis","Biogénesis","Quimiosíntesis"], correcta:0, explicacion:"La teoría de la evolución contradice el creacionismo." },
+    { pregunta:"¿Qué científico propuso la evolución?", opciones:["Darwin","Pasteur","Newton","Einstein"], correcta:0, explicacion:"Charles Darwin propuso la teoría de la evolución por selección natural." },
+    { pregunta:"¿Qué debate enfrenta creacionismo y evolución?", opciones:["Origen de la vida","Origen del universo","Origen de la materia","Origen de la energía"], correcta:0, explicacion:"Ambas teorías discuten el origen de la vida." },
+    { pregunta:"¿Qué tipo de explicación ofrece el creacionismo?", opciones:["Religiosa","Científica","Experimental","Matemática"], correcta:0, explicacion:"El creacionismo es una explicación religiosa." },
+    { pregunta:"¿Qué valor tiene el creacionismo?", opciones:["Cultural","Experimental","Genético","Astronómico"], correcta:0, explicacion:"Su valor es principalmente cultural y religioso." },
+    { pregunta:"¿Qué teoría científica contradice al creacionismo?", opciones:["Evolución","Generación espontánea","Biogénesis","Quimiosíntesis"], correcta:0, explicacion:"La evolución contradice al creacionismo." },
+    { pregunta:"¿Qué frase resume el creacionismo?", opciones:["La vida fue creada","La vida surge de la nada","La vida viene del espacio","La vida es eterna"], correcta:0, explicacion:"El creacionismo afirma que la vida fue creada por un ser superior." }
+  ],
+
+  oparin: [
+  { pregunta:"¿Qué propusieron Oparin y Haldane?", opciones:["Que la vida surgió de esporas espaciales","Que la atmósfera primitiva permitió síntesis química","Que los organismos fueron creados por Dios","Que la vida surgió de la nada"], correcta:1, explicacion:"Plantearon que la atmósfera primitiva favoreció la formación de moléculas orgánicas." },
+  { pregunta:"¿Qué gases predominaban según ellos?", opciones:["Oxígeno y nitrógeno","Metano, amoníaco, hidrógeno","Ozono y dióxido de carbono","Helio y argón"], correcta:1, explicacion:"La atmósfera primitiva era reductora, con metano, amoníaco e hidrógeno." },
+  { pregunta:"¿Qué concepto resume su hipótesis?", opciones:["Evolución química","Biogénesis","Creacionismo","Fotosíntesis"], correcta:0, explicacion:"La evolución química describe cómo moléculas simples dieron origen a compuestos más complejos." },
+  { pregunta:"¿Qué medio favoreció la formación de moléculas?", opciones:["Agua","Rocas","Aire","Fuego"], correcta:0, explicacion:"El agua actuó como medio para la acumulación de moléculas: la 'sopa primordial'." },
+  { pregunta:"¿Qué tipo de atmósfera describieron?", opciones:["Oxidante","Reductora","Neutra","Fotosintética"], correcta:1, explicacion:"La atmósfera primitiva era reductora, sin oxígeno libre." },
+  { pregunta:"¿Qué moléculas se formarían primero?", opciones:["Aminoácidos","Proteínas","ADN","Clorofila"], correcta:0, explicacion:"Los aminoácidos y compuestos simples fueron los primeros en formarse." },
+  { pregunta:"¿Qué energía impulsaba las reacciones?", opciones:["Descargas eléctricas y radiación","Fotosíntesis","Respiración","Fusión nuclear"], correcta:0, explicacion:"Las descargas eléctricas y la radiación solar impulsaban las reacciones químicas." },
+  { pregunta:"¿Qué importancia tiene la 'sopa primordial'?", opciones:["Medio donde se acumularon moléculas orgánicas","Lugar de fotosíntesis","Fuente de oxígeno","Depósito de fósiles"], correcta:0, explicacion:"La sopa primordial fue el medio donde se acumularon moléculas orgánicas." },
+  { pregunta:"¿Qué etapa siguió a la evolución química?", opciones:["Formación de protocélulas","Fotosíntesis","Respiración aeróbica","Creacionismo"], correcta:0, explicacion:"Tras la evolución química se formaron protocélulas." },
+  { pregunta:"¿Qué valor tiene esta teoría?", opciones:["Explicación científica","Explicación religiosa","Explicación cultural","Explicación matemática"], correcta:0, explicacion:"Es una explicación científica del origen de la vida." }
+],
+miller: [
+  { pregunta:"¿Qué demostraron Miller y Urey?", opciones:["Que moléculas orgánicas podían formarse en condiciones primitivas","Que la vida surgió de esporas cósmicas","Que la fotosíntesis fue el origen de la vida","Que la vida fue creada por un ser superior"], correcta:0, explicacion:"Obtuvieron aminoácidos al simular condiciones de la atmósfera primitiva." },
+  { pregunta:"¿Qué elementos usaron?", opciones:["Agua, metano, amoníaco, hidrógeno","Oxígeno y nitrógeno","Clorofila y dióxido de carbono","Hierro y azufre"], correcta:0, explicacion:"Simularon la atmósfera primitiva con agua, metano, amoníaco e hidrógeno." },
+  { pregunta:"¿Qué fuente de energía aplicaron?", opciones:["Descargas eléctricas","Fotosíntesis","Respiración","Luz solar directa"], correcta:0, explicacion:"Usaron descargas eléctricas para simular rayos." },
+  { pregunta:"¿Qué resultados obtuvieron?", opciones:["Aminoácidos","Proteínas completas","ADN","Clorofila"], correcta:0, explicacion:"Obtuvieron aminoácidos, componentes básicos de las proteínas." },
+  { pregunta:"¿Qué aparato utilizaron?", opciones:["Matraz con circuito cerrado","Microscopio","Telescopio","Centrífuga"], correcta:0, explicacion:"Usaron un matraz con circuito cerrado que simulaba la atmósfera primitiva." },
+  { pregunta:"¿Qué año realizaron el experimento?", opciones:["1953","1900","2000","1850"], correcta:0, explicacion:"El experimento se realizó en 1953." },
+  { pregunta:"¿Qué importancia tuvo su experimento?", opciones:["Apoyo a la hipótesis de Oparin-Haldane","Confirmación del creacionismo","Demostración de la fotosíntesis","Prueba de la biogénesis"], correcta:0, explicacion:"Apoyó la hipótesis de Oparin-Haldane sobre evolución química." },
+  { pregunta:"¿Qué críticas recibió?", opciones:["Atmósfera primitiva quizá no era tan reductora","No usaron agua","No obtuvieron resultados","No aplicaron energía"], correcta:0, explicacion:"Se cuestiona que la atmósfera primitiva no fuera tan reductora." },
+  { pregunta:"¿Qué impacto tuvo en la biología?", opciones:["Demostró que moléculas orgánicas podían surgir sin vida","Probó la fotosíntesis","Explicó la respiración","Confirmó el creacionismo"], correcta:0, explicacion:"Demostró que moléculas orgánicas podían surgir sin vida." },
+  { pregunta:"¿Qué concepto reforzó?", opciones:["Evolución química","Creacionismo","Fotosíntesis","Respiración"], correcta:0, explicacion:"Reforzó el concepto de evolución química." }
+],
+pastorela: [
+  { pregunta:"¿Qué plantea la teoría de la pastorela?", opciones:["Visión cultural/religiosa alternativa","Explicación científica","Hipótesis astronómica","Teoría genética"], correcta:0, explicacion:"Es una visión cultural/religiosa alternativa sobre el origen de la vida." },
+  { pregunta:"¿Qué valor tiene?", opciones:["Cultural y simbólico","Experimental","Genético","Astronómico"], correcta:0, explicacion:"Su valor es principalmente cultural y simbólico." },
+  { pregunta:"¿Qué diferencia tiene con teorías científicas?", opciones:["No se basa en experimentos","Usa el método científico","Propone evolución química","Describe la biogénesis"], correcta:0, explicacion:"No se basa en experimentos, sino en relatos culturales." },
+  { pregunta:"¿Qué tipo de explicación ofrece?", opciones:["Religiosa y cultural","Científica","Matemática","Experimental"], correcta:0, explicacion:"Ofrece una explicación religiosa y cultural." },
+  { pregunta:"¿Qué importancia tiene en la educación?", opciones:["Refleja tradiciones y creencias","Demuestra evolución química","Explica fotosíntesis","Describe respiración"], correcta:0, explicacion:"Refleja tradiciones y creencias en la educación." },
+  { pregunta:"¿Qué relación guarda con el creacionismo?", opciones:["Es una variante cultural","Es idéntica","Es científica","Es astronómica"], correcta:0, explicacion:"Es una variante cultural del creacionismo." },
+  { pregunta:"¿Qué aporta a la historia del pensamiento?", opciones:["Diversidad de interpretaciones","Prueba científica","Método experimental","Teoría genética"], correcta:0, explicacion:"Aporta diversidad de interpretaciones sobre el origen de la vida." },
+  { pregunta:"¿Qué evidencia científica presenta?", opciones:["Ninguna","Aminoácidos","ADN","Proteínas"], correcta:0, explicacion:"No presenta evidencia científica, es simbólica." },
+  { pregunta:"¿Qué valor tiene para la cultura popular?", opciones:["Representa narrativas tradicionales","Explica evolución química","Describe biogénesis","Demuestra fotosíntesis"], correcta:0, explicacion:"Representa narrativas tradicionales." },
+  { pregunta:"¿Qué resume esta teoría?", opciones:["La vida como creación ligada a relatos culturales","La vida surge de la nada","La vida viene del espacio","La vida es eterna"], correcta:0, explicacion:"Resume la vida como creación ligada a relatos culturales." }
+]};
+
+// Variables de control
+let seleccionadas = [];
+let indice = 0;
+let puntaje = 0;
+
+// Iniciar quiz
+function startQuiz(teoria) {
+  seleccionadas = preguntas[teoria];
+  indice = 0;
+  puntaje = 0;
+  mostrarPregunta();
+  actualizarPuntaje();
+}
+
+// Mostrar pregunta actual
+function mostrarPregunta() {
+  if (indice >= seleccionadas.length) {
+    document.getElementById("quiz").innerHTML = "<p>Fin del quiz</p>";
+    actualizarPuntaje(true);
+    return;
+  }
+  const q = seleccionadas[indice];
+  let html = `<div class="question">${q.pregunta}</div><div class="options">`;
+  q.opciones.forEach((op, i) => {
+    html += `<button onclick="responder(${i}, this)">${op}</button>`;
+  });
+  html += "</div>";
+  document.getElementById("quiz").innerHTML = html;
+}
+
+// Procesar respuesta
+function responder(opcion, btn) {
+  const q = seleccionadas[indice];
+  const correcta = q.correcta;
+  const botones = document.querySelectorAll(".options button");
+  botones[correcta].classList.add("correct");
+  if (opcion === correcta) {
+    puntaje++;
+    btn.classList.add("correct");
+  } else {
+    btn.classList.add("incorrect");
+  }
+  const exp = `<div class="explanation">Explicación: ${q.explicacion}</div>`;
+  document.getElementById("quiz").innerHTML += exp;
+  indice++;
+  actualizarPuntaje();
+  setTimeout(mostrarPregunta, 2500);
+}
+
+// Actualizar puntaje
+function actualizarPuntaje(final=false) {
+  if (final) {
+    document.getElementById("score").innerText = `Tu puntaje final: ${puntaje}/${seleccionadas.length}`;
+  } else {
+    document.getElementById("score").innerText = `Puntaje actual: ${puntaje}/${seleccionadas.length}`;
+  }
+}
+</script>
+</body>
+</html>
